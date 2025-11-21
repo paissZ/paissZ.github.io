@@ -1,0 +1,118 @@
+/* =========================================
+   SIPANDU STYLESHEET
+   Theme: Neo-Glassmorphism & Dark UI
+   ========================================= */
+
+/* --- CORE GLASS EFFECT --- */
+.glass-effect {
+    background: rgba(17, 25, 40, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* --- FORM INPUT STATES --- */
+/* Style saat validasi error (Merah) */
+.input-error {
+    border-color: #ef4444 !important; /* Red-500 */
+    background-color: rgba(239, 68, 68, 0.1) !important;
+    box-shadow: 0 0 0 1px #ef4444 !important;
+    color: #fca5a5 !important;
+}
+
+/* Style tombol disabled */
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    filter: grayscale(100%);
+    transform: none !important;
+}
+
+/* --- CUSTOM SCROLLBAR --- */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0f172a; /* Slate-900 */
+}
+
+::-webkit-scrollbar-thumb {
+    background: #334155; /* Slate-700 */
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #00f3ff; /* Neon Blue */
+}
+
+/* Scrollbar khusus untuk konten modal */
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #64748b;
+}
+
+/* --- ANIMATIONS --- */
+@keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 5px #00f3ff; }
+    50% { box-shadow: 0 0 20px #00f3ff, 0 0 10px #bc13fe; }
+}
+
+.group:hover .animate-pulse-slow {
+    animation: pulse-glow 2s infinite;
+}
+
+/* Masking untuk Logo agar bulat sempurna (menghapus background hitam sudut) */
+.logo-mask {
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: #0f172a; /* Samakan dengan bg body */
+}
+
+/* --- PRINT CONFIGURATION --- */
+/* Mengatur tampilan saat halaman dicetak (Ctrl+P) */
+@media print {
+    body {
+        background: white;
+        color: black;
+    }
+    
+    /* Sembunyikan elemen navigasi dan section lain */
+    #loginOverlay, nav, #beranda, #sekolah, #statistik, #panduan, #pesan, footer {
+        display: none !important;
+    }
+    
+    /* Tampilkan hanya formulir layanan / bukti tiket */
+    #layanan {
+        display: block !important;
+        padding: 0;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+    }
+    
+    .glass-card {
+        background: none;
+        border: 1px solid #000;
+        color: black;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+    
+    input, select, textarea {
+        border: 1px solid #000;
+        color: black;
+        background: white;
+    }
+    
+    button {
+        display: none;
+    }
+}

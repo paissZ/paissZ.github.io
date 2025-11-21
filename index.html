@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIPANDU - Sistem Pelayanan Pendidikan Terpadu</title>
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Link ke CSS Lokal -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Konfigurasi Tailwind Custom Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neonBlue: '#00f3ff',
+                        neonPurple: '#bc13fe',
+                        glassDark: 'rgba(17, 25, 40, 0.90)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'shake': 'shake 0.82s cubic-bezier(.36,.07,.19,.97) both',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-900 text-white font-sans antialiased overflow-hidden" id="bodyContent">
+
+    <!-- 1. LOGIN OVERLAY (POP UP) -->
+    <div id="loginOverlay" class="fixed inset-0 z-[10000] bg-slate-950 flex flex-col md:flex-row overflow-hidden transition-all duration-500">
+        
+        <!-- Tombol Tutup (Guest Mode) -->
+        <div class="absolute top-4 right-4 md:top-8 md:right-8 z-50">
+            <button id="btnCloseLogin" class="group flex items-center gap-2 px-5 py-2 rounded-full bg-white/5 border border-white/10 hover:bg-red-500/20 hover:border-red-500 transition-all duration-300 backdrop-blur-md">
+                <span class="text-sm font-medium text-gray-300 group-hover:text-white">Tutup / Masuk Tamu</span>
+                <i class="fa-solid fa-xmark text-gray-400 group-hover:text-white text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Login Siswa (Kiri) -->
+        <div class="w-full md:w-1/2 p-6 md:p-10 flex flex-col justify-center items-center border-b md:border-b-0 md:border-r border-white/10 relative overflow-hidden">
+            <div class="absolute inset-0 bg-neonBlue/5 pointer-events-none"></div>
+            <div class="relative z-10 w-full max-w-md glass-card p-8 rounded-2xl border border-neonBlue/30 shadow-[0_0_30px_rgba(0,243,255,0.1)]">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 mx-auto bg-neonBlue/20 rounded-full flex items-center justify-center mb-4 text-neonBlue border border-neonBlue/50">
+                        <i class="fa-solid fa-user-graduate text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white">Portal Siswa</h2>
+                    <p class="text-gray-400 text-xs mt-1">Ajukan layanan mandiri</p>
+                </div>
+                <form id="loginStudentForm" class="space-y-5">
+                    <div class="relative group-input">
+                        <label class="block text-xs font-bold text-neonBlue uppercase tracking-wider mb-1 ml-1">Nama Lengkap</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-font absolute left-3 top-3.5 text-gray-500"></i>
+                            <input type="text" id="loginNama" class="w-full bg-slate-900/80 border border-slate-600 rounded-xl py-3 pl-10 pr-4 text-white placeholder-gray-600 focus:border-neonBlue outline-none transition-all" placeholder="Hanya Huruf (A-Z)">
+                            <div id="nameValidationIcon" class="absolute right-3 top-3.5 hidden"></div>
+                        </div>
+                        <p id="errorNama" class="text-[10px] text-red-400 mt-1 h-3 opacity-0 transition-opacity font-medium flex items-center gap-1"><i class="fa-solid fa-circle-exclamation"></i> Dilarang angka/simbol!</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-neonBlue uppercase tracking-wider mb-1 ml-1">NIK Siswa</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-id-card absolute left-3 top-3.5 text-gray-500"></i>
+                            <input type="text" id="loginNik" maxlength="16" class="w-full bg-slate-900/80 border border-slate-600 rounded-xl py-3 pl-10 pr-4 text-white placeholder-gray-600 focus:border-neonBlue outline-none" placeholder="16 Digit Angka">
+                        </div>
+                    </div>
+                    <button type="submit" id="btnSubmitSiswa" class="w-full bg-gradient-to-r from-neonBlue to-cyan-600 text-slate-900 font-bold py-3.5 rounded-xl hover:scale-[1.02] transition-transform shadow-lg shadow-neonBlue/20 disabled:opacity-50 disabled:cursor-not-allowed">Masuk Sistem</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Login Sekolah (Kanan) -->
+        <div class="w-full md:w-1/2 p-6 md:p-10 flex flex-col justify-center items-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-neonPurple/5 pointer-events-none"></div>
+            <div class="relative z-10 w-full max-w-md glass-card p-8 rounded-2xl border border-neonPurple/30 shadow-[0_0_30px_rgba(188,19,254,0.1)]">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 mx-auto bg-neonPurple/20 rounded-full flex items-center justify-center mb-4 text-neonPurple border border-neonPurple/50">
+                        <i class="fa-solid fa-school text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white">Portal Sekolah</h2>
+                    <p class="text-gray-400 text-xs mt-1">Verifikasi Data & Layanan</p>
+                </div>
+                <form id="loginSchoolForm" class="space-y-5">
+                    <div>
+                        <label class="block text-xs font-bold text-neonPurple uppercase tracking-wider mb-1 ml-1">NPSN Sekolah</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-building-shield absolute left-3 top-3.5 text-gray-500"></i>
+                            <input type="text" id="loginNpsn" maxlength="8" class="w-full bg-slate-900/80 border border-slate-600 rounded-xl py-3 pl-10 pr-4 text-white placeholder-gray-600 focus:border-neonPurple outline-none" placeholder="8 Digit NPSN">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-neonPurple to-fuchsia-600 text-white font-bold py-3.5 rounded-xl hover:scale-[1.02] transition-transform shadow-lg shadow-neonPurple/20">Verifikasi NPSN</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="fixed w-full z-50 top-0 start-0 glass-effect border-b border-white/10 transition-all duration-300 backdrop-blur-md" id="mainNav">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between p-3">
+            <a href="#" onclick="switchSection('beranda')" class="flex items-center space-x-3 group">
+                <!-- LOGO PANDA -->
+                <div class="w-12 h-12 rounded-full border-2 border-neonBlue overflow-hidden bg-slate-900 shadow-[0_0_15px_rgba(0,243,255,0.5)] group-hover:scale-110 transition-transform duration-300">
+                    <img src="assets/img/Logo SIPANDU.png" class="w-full h-full object-cover scale-110">
+                </div>
+                <div class="flex flex-col">
+                    <span class="self-center text-xl font-bold whitespace-nowrap tracking-wider text-white leading-none">SIPANDU</span>
+                    <span class="text-[10px] text-neonBlue font-mono tracking-widest">Jawa Timur</span>
+                </div>
+            </a>
+            
+            <div class="flex items-center gap-3 ml-auto md:order-2">
+                <div id="navUserInfo" class="hidden items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition cursor-default">
+                    <i class="fa-solid fa-circle-user text-neonBlue" id="userIcon"></i>
+                    <div class="flex flex-col">
+                        <span id="navUserName" class="text-xs font-bold text-white leading-none">Guest</span>
+                        <span id="navUserRole" class="text-[10px] text-gray-400 leading-none uppercase">Pengunjung</span>
+                    </div>
+                </div>
+                <button id="btnLoginNav" class="hidden px-4 py-2 bg-white/10 hover:bg-neonBlue hover:text-slate-900 text-white text-xs font-bold rounded-lg border border-white/20 transition" onclick="openLoginModal()">
+                    <i class="fa-solid fa-right-to-bracket mr-2"></i>Masuk
+                </button>
+                <button data-collapse-toggle="navbar-default" type="button" class="inline-flex items-center p-2 w-10 h-10 justify-center text-gray-300 rounded-lg md:hidden hover:bg-white/10 ml-2">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="hidden w-full md:block md:w-auto md:order-1" id="navbar-default">
+                <ul class="font-medium flex flex-col p-4 md:p-0 mt-4 border border-gray-100 rounded-lg md:flex-row md:space-x-4 rtl:space-x-reverse md:mt-0 md:border-0">
+                    <li><a href="#" onclick="switchSection('beranda')" class="nav-link block py-2 px-3 text-neonBlue"><i class="fa-solid fa-house mr-1"></i>Beranda</a></li>
+                    <li><a href="#" onclick="switchSection('sekolah')" class="nav-link block py-2 px-3 text-gray-300 hover:text-neonBlue"><i class="fa-solid fa-school mr-1"></i>Sekolah</a></li>
+                    <li><a href="#" onclick="switchSection('statistik')" class="nav-link block py-2 px-3 text-gray-300 hover:text-neonBlue"><i class="fa-solid fa-chart-line mr-1"></i>Statistik</a></li>
+                    <li id="menuLayanan" class="hidden"><a href="#" onclick="switchSection('layanan')" class="nav-link block py-2 px-3 text-gray-300 hover:text-neonBlue"><i class="fa-solid fa-file-signature mr-1"></i>Layanan</a></li>
+                    <li id="menuPesan" class="hidden relative">
+                        <a href="#" onclick="switchSection('pesan')" class="nav-link block py-2 px-3 text-gray-300 hover:text-neonBlue">
+                            <i class="fa-solid fa-envelope mr-1"></i>Pesan
+                            <span id="msgBadge" class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full hidden animate-pulse"></span>
+                        </a>
+                    </li>
+                    <li><a href="#" onclick="switchSection('panduan')" class="nav-link block py-2 px-3 text-yellow-400 hover:text-yellow-300"><i class="fa-solid fa-book-open mr-1"></i>Panduan</a></li>
+                    <li id="menuLogout" class="hidden"><a href="#" onclick="doLogout()" class="nav-link block py-2 px-3 text-red-400 hover:text-red-300"><i class="fa-solid fa-power-off mr-1"></i>Keluar</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-20 min-h-screen relative">
+
+        <!-- BERANDA -->
+        <section id="beranda" class="page-section block px-4 pb-10">
+            <div class="container mx-auto text-center max-w-6xl mt-8">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="text-left space-y-6 animate-float">
+                        <h1 class="text-4xl md:text-6xl font-extrabold leading-tight">
+                            Sistem Pelayanan <br>
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-neonBlue to-neonPurple">Pendidikan Terpadu</span>
+                        </h1>
+                        <div class="bg-white/5 p-6 rounded-xl border-l-4 border-neonBlue backdrop-blur-sm">
+                            <h3 class="text-xl font-bold text-white mb-2">Apa itu SIPANDU?</h3>
+                            <p class="text-gray-300 leading-relaxed">
+                                SIPANDU adalah platform digital revolusioner yang mengintegrasikan seluruh data sekolah, statistik pendidikan, dan layanan administrasi di Jawa Timur dalam satu pintu. Kami memangkas birokrasi dengan teknologi <i>Zero-Paper</i> untuk masa depan pendidikan yang lebih cepat, transparan, dan akuntabel.
+                            </p>
+                        </div>
+                        <div class="flex gap-4 pt-4">
+                            <button onclick="switchSection('sekolah')" class="px-8 py-3 bg-neonBlue text-slate-900 font-bold rounded-full hover:shadow-[0_0_20px_#00f3ff] transition transform hover:-translate-y-1">
+                                <i class="fa-solid fa-magnifying-glass mr-2"></i>Cari Sekolah
+                            </button>
+                            <button onclick="checkLoginBeforeAction()" class="px-8 py-3 border border-white/30 bg-white/5 text-white font-bold rounded-full hover:bg-white/10 transition transform hover:-translate-y-1">
+                                <i class="fa-solid fa-file-circle-check mr-2"></i>Ajukan Layanan
+                            </button>
+                        </div>
+                    </div>
+                    <div class="relative w-full aspect-video rounded-2xl overflow-hidden shadow-[0_0_50px_rgba(188,19,254,0.2)] border border-white/10 bg-black group">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent z-10"></div>
+                        <video autoplay loop muted playsinline class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition duration-700">
+                            <source src="assets/img/vidio/SIPANDU animasi.mp4" type="video/mp4">
+                        </video>
+                        <div class="absolute bottom-4 left-4 z-20 text-left">
+                            <div class="bg-neonPurple/20 backdrop-blur px-3 py-1 rounded text-neonPurple text-xs font-bold border border-neonPurple/30 inline-block mb-2">HIGHLIGHT</div>
+                            <h2 class="text-lg font-bold text-white">Profil SIPANDU</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANDUAN (VISUAL CARDS) -->
+        <section id="panduan" class="page-section hidden py-10 px-4">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-yellow-400 mb-4"><i class="fa-solid fa-book-open mr-3"></i>Panduan Penggunaan</h2>
+                    <p class="text-gray-400">Ikuti 5 langkah mudah untuk menggunakan layanan SIPANDU</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                    <!-- Step 1 -->
+                    <div class="glass-card p-6 rounded-xl border border-white/10 hover:border-yellow-400 transition group text-center relative">
+                        <div class="absolute -top-3 -left-3 w-8 h-8 bg-yellow-400 text-slate-900 font-bold rounded-full flex items-center justify-center">1</div>
+                        <i class="fa-solid fa-right-to-bracket text-3xl text-gray-400 mb-4 group-hover:text-yellow-400 transition"></i>
+                        <h4 class="font-bold text-white mb-2">Cara Login</h4>
+                        <p class="text-xs text-gray-400">Ke halaman login, pilih Siswa atau Sekolah, isi NIK/Nama atau NPSN/Nama sekolah.</p>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="glass-card p-6 rounded-xl border border-white/10 hover:border-yellow-400 transition group text-center relative">
+                        <div class="absolute -top-3 -left-3 w-8 h-8 bg-yellow-400 text-slate-900 font-bold rounded-full flex items-center justify-center">2</div>
+                        <i class="fa-solid fa-keyboard text-3xl text-gray-400 mb-4 group-hover:text-yellow-400 transition"></i>
+                        <h4 class="font-bold text-white mb-2">Cara Mengisi Data</h4>
+                        <p class="text-xs text-gray-400">NIK 16 digit (angka). Nama tidak boleh berisi angka atau simbol.</p>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="glass-card p-6 rounded-xl border border-white/10 hover:border-yellow-400 transition group text-center relative">
+                        <div class="absolute -top-3 -left-3 w-8 h-8 bg-yellow-400 text-slate-900 font-bold rounded-full flex items-center justify-center">3</div>
+                        <i class="fa-solid fa-users-gear text-3xl text-gray-400 mb-4 group-hover:text-yellow-400 transition"></i>
+                        <h4 class="font-bold text-white mb-2">Cara Memilih Role</h4>
+                        <p class="text-xs text-gray-400">Pilih 'Siswa' untuk mengajukan layanan; pilih 'Sekolah' untuk akses inbox admin.</p>
+                    </div>
+                    <!-- Step 4 -->
+                    <div class="glass-card p-6 rounded-xl border border-white/10 hover:border-yellow-400 transition group text-center relative">
+                        <div class="absolute -top-3 -left-3 w-8 h-8 bg-yellow-400 text-slate-900 font-bold rounded-full flex items-center justify-center">4</div>
+                        <i class="fa-solid fa-file-contract text-3xl text-gray-400 mb-4 group-hover:text-yellow-400 transition"></i>
+                        <h4 class="font-bold text-white mb-2">Mengajukan Layanan</h4>
+                        <p class="text-xs text-gray-400">Pilih sekolah tujuan lalu isi form pengajuan (nama, NIK, layanan, prioritas).</p>
+                    </div>
+                    <!-- Step 5 -->
+                    <div class="glass-card p-6 rounded-xl border border-white/10 hover:border-yellow-400 transition group text-center relative">
+                        <div class="absolute -top-3 -left-3 w-8 h-8 bg-yellow-400 text-slate-900 font-bold rounded-full flex items-center justify-center">5</div>
+                        <i class="fa-solid fa-check-double text-3xl text-gray-400 mb-4 group-hover:text-yellow-400 transition"></i>
+                        <h4 class="font-bold text-white mb-2">Prioritas & Ket.</h4>
+                        <p class="text-xs text-gray-400">Pilih prioritas: Normal / Cepat / Mendesak. Tulis keterangan singkat.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKOLAH (FILTER KOTA & RESET) -->
+        <section id="sekolah" class="page-section hidden py-10 px-4">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">
+                    <div>
+                        <h2 class="text-3xl font-bold border-l-4 border-neonBlue pl-4">Direktori Sekolah</h2>
+                        <p class="text-gray-400 pl-5 text-sm mt-1">Temukan sekolah terbaik di kotamu</p>
+                    </div>
+                    <div class="flex flex-col md:flex-row gap-3 w-full md:w-auto">
+                        <select id="filterCity" class="bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white focus:border-neonBlue outline-none cursor-pointer">
+                            <option value="all">Semua Kota</option>
+                            <!-- JS Generated -->
+                        </select>
+                        <button id="btnResetFilter" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-white text-sm">
+                            <i class="fa-solid fa-rotate-right mr-1"></i>Reset
+                        </button>
+                        <div class="relative flex-grow md:w-64">
+                            <i class="fa-solid fa-search absolute left-3 top-3 text-gray-500"></i>
+                            <input type="text" id="searchInput" placeholder="Cari nama sekolah..." class="w-full bg-slate-800 border border-slate-700 rounded-lg pl-10 pr-4 py-2 text-white focus:border-neonBlue outline-none">
+                        </div>
+                    </div>
+                </div>
+                <div id="schoolGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- STATISTIK (MULTI CHARTS: GARIS + DONAT) -->
+        <section id="statistik" class="page-section hidden py-10 px-4">
+             <div class="max-w-7xl mx-auto">
+                <h2 class="text-3xl font-bold mb-2 text-center">Tren Data Pendidikan</h2>
+                <p class="text-center text-gray-400 mb-8 text-sm">Visualisasi data pengajuan dan aktivitas sekolah secara real-time</p>
+                
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="glass-card p-4 rounded-xl border-t-2 border-neonBlue text-center transform hover:scale-105 transition">
+                        <h3 class="text-2xl font-bold text-white">1,250</h3>
+                        <p class="text-xs text-gray-400">Total Pengajuan</p>
+                    </div>
+                    <div class="glass-card p-4 rounded-xl border-t-2 border-neonPurple text-center transform hover:scale-105 transition">
+                        <h3 class="text-2xl font-bold text-white">98%</h3>
+                        <p class="text-xs text-gray-400">Tingkat Penyelesaian</p>
+                    </div>
+                    <div class="glass-card p-4 rounded-xl border-t-2 border-yellow-400 text-center transform hover:scale-105 transition">
+                        <h3 class="text-2xl font-bold text-white">85</h3>
+                        <p class="text-xs text-gray-400">Sekolah Terdaftar</p>
+                    </div>
+                </div>
+
+                <!-- Container 2 Chart -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Chart 1: Tren Bulanan (Naik Turun) -->
+                    <div class="glass-card p-6 rounded-xl border border-white/10 h-[420px] relative">
+                        <div class="flex justify-between items-center mb-4">
+                            <h4 class="text-lg font-bold text-neonBlue"><i class="fa-solid fa-chart-area mr-2"></i>Tren Aktivitas Bulanan</h4>
+                            <span class="text-[10px] bg-white/10 px-2 py-1 rounded text-gray-400">Tahun 2025</span>
+                        </div>
+                        <div class="w-full h-[320px]">
+                            <canvas id="chartTrend"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 2: Komposisi Layanan (Donat) -->
+                    <div class="glass-card p-6 rounded-xl border border-white/10 h-[420px] relative">
+                        <div class="flex justify-between items-center mb-4">
+                            <h4 class="text-lg font-bold text-neonPurple"><i class="fa-solid fa-chart-pie mr-2"></i>Komposisi Jenis Layanan</h4>
+                            <button onclick="initCharts()" class="text-[10px] bg-white/10 hover:bg-white/20 px-2 py-1 rounded text-gray-400 transition"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button>
+                        </div>
+                        <div class="w-full h-[320px] flex justify-center">
+                            <canvas id="chartDistribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+             </div>
+        </section>
+
+        <!-- LAYANAN (FORM LENGKAP) -->
+        <section id="layanan" class="page-section hidden py-10 px-4">
+            <div class="max-w-3xl mx-auto glass-card p-8 rounded-2xl border border-white/10">
+                <h2 class="text-2xl font-bold mb-6 text-neonBlue border-b border-white/10 pb-4">Formulir Pengajuan Layanan</h2>
+                <form id="serviceForm" class="space-y-5">
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div>
+                                <label class="block text-sm font-medium text-white mb-1">Nama Pemohon</label>
+                                <!-- READONLY DIHAPUS, STYLE DIPERBAIKI -->
+                                <input type="text" id="formNama" required 
+                                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-white focus:border-neonBlue focus:ring-1 focus:ring-neonBlue outline-none" 
+                                    placeholder="Masukkan Nama Lengkap">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-white mb-1">NIK</label>
+                                <!-- READONLY DIHAPUS, STYLE DIPERBAIKI -->
+                                <input type="text" id="formNik" required minlength="16" maxlength="16" 
+                                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-white focus:border-neonBlue focus:ring-1 focus:ring-neonBlue outline-none" 
+                                    placeholder="Masukkan NIK 16 Digit">
+                        </div>
+                    <div>
+                        <label class="block text-sm font-medium text-white mb-2">Pilih Sekolah Tujuan</label>
+                        <select id="formSchoolSelect" class="bg-slate-800 border border-slate-600 text-white rounded-lg focus:ring-neonBlue w-full p-3"></select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-white mb-2">Jenis Layanan</label>
+                        <select id="formServiceType" class="bg-slate-800 border border-slate-600 text-white rounded-lg focus:ring-neonBlue w-full p-3">
+                            <option value="Daftar">Pendaftaran Siswa Baru</option>
+                            <option value="Mutasi">Mutasi Siswa</option>
+                            <option value="SKL">Surat Keterangan Lulus</option>
+                            <option value="Beasiswa">Pengajuan Beasiswa</option>
+                            <option value="Legalisir">Legalisir Ijazah</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-white mb-2">Prioritas</label>
+                        <div class="flex gap-4">
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="prio" value="Normal" checked class="accent-neonBlue"> Normal</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="prio" value="Cepat" class="accent-yellow-400"> Cepat</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="prio" value="Mendesak" class="accent-red-500"> Mendesak</label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-white mb-2">Keterangan Tambahan</label>
+                        <textarea id="formMsg" rows="3" class="bg-slate-800 border border-slate-600 text-white rounded-lg focus:ring-neonBlue w-full p-3" placeholder="Contoh: Mohon diproses untuk syarat kuliah..."></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-neonBlue to-blue-600 text-slate-900 font-bold py-4 rounded-xl hover:scale-[1.02] transition shadow-lg">
+                        <i class="fa-solid fa-paper-plane mr-2"></i>Kirim Pengajuan
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- PESAN (INBOX) -->
+        <section id="pesan" class="page-section hidden py-10 px-4">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-2xl font-bold mb-6"><i class="fa-solid fa-inbox mr-2 text-neonPurple"></i>Kotak Masuk</h2>
+                <div id="inboxContainer" class="space-y-3"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DETAIL SEKOLAH -->
+    <div id="detailModal" class="fixed inset-0 z-[9000] hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-sm" id="modalBackdrop"></div>
+        <div class="relative bg-slate-900 w-full max-w-5xl h-[90vh] rounded-2xl border border-white/20 overflow-hidden flex flex-col shadow-2xl">
+            <!-- Header -->
+            <div class="bg-slate-800 p-4 flex justify-between items-center border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 bg-neonBlue rounded-full flex items-center justify-center text-slate-900 font-bold"><i class="fa-solid fa-school"></i></span>
+                    <h3 class="text-xl font-bold text-white" id="mName">Nama Sekolah</h3>
+                </div>
+                <button id="closeModal" class="text-gray-400 hover:text-red-500 text-2xl transition"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            
+            <!-- Body -->
+            <div class="flex-1 overflow-y-auto custom-scrollbar p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Kiri -->
+                    <div class="lg:col-span-1 space-y-6">
+                        <div class="rounded-xl overflow-hidden border-2 border-white/10 shadow-lg h-56 bg-slate-800 relative">
+                            <img id="mImage" class="w-full h-full object-cover">
+                            <div class="absolute top-2 right-2 bg-black/70 px-2 py-1 rounded text-[10px] text-white border border-white/20">
+                                <i class="fa-regular fa-image mr-1"></i>Foto Profil
+                            </div>
+                        </div>
+                        <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                            <h4 class="text-neonBlue font-bold mb-2 text-sm border-b border-white/10 pb-2">Info Sekolah</h4>
+                            <div class="space-y-3 text-sm">
+                                <div class="flex justify-between"><span class="text-gray-400">NPSN:</span> <span id="mNpsn" class="font-mono font-bold"></span></div>
+                                <div class="flex justify-between"><span class="text-gray-400">Berdiri:</span> <span id="mYear" class="font-bold text-yellow-400"></span></div>
+                                <div class="flex justify-between"><span class="text-gray-400">Akreditasi:</span> <span id="mAkred" class="font-bold text-neonPurple"></span></div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-white mb-2"><i class="fa-solid fa-graduation-cap mr-2 text-neonBlue"></i>Jurusan:</h4>
+                            <div id="mMajors" class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Kanan -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div>
+                            <h4 class="text-lg font-bold text-white mb-2">Deskripsi</h4>
+                            <p id="mDesc" class="text-gray-300 text-sm leading-relaxed text-justify bg-slate-800/50 p-4 rounded-lg border border-white/5"></p>
+                        </div>
+                        
+                        <!-- Alamat -->
+                        <div class="bg-slate-800 p-4 rounded-lg border-l-4 border-green-500 flex items-start gap-3">
+                            <i class="fa-solid fa-location-dot text-green-500 mt-1"></i>
+                            <div>
+                                <h5 class="text-xs font-bold text-gray-400 uppercase">Alamat Lengkap</h5>
+                                <p id="mAddress" class="text-sm text-white font-medium"></p>
+                            </div>
+                        </div>
+
+                        <!-- Video -->
+                        <div class="rounded-lg overflow-hidden border border-white/20 bg-black h-64 relative">
+                            <video id="mVideo" controls class="w-full h-full">
+                                <source src="" type="video/mp4">
+                            </video>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="p-4 bg-slate-800 border-t border-white/10 flex justify-end">
+                <button onclick="quickApplyFromModal()" class="px-6 py-3 bg-neonBlue text-slate-900 font-bold rounded-lg hover:bg-white hover:scale-105 transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-pen"></i> Ajukan Layanan Disini
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+
